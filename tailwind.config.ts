@@ -63,6 +63,9 @@ const config: Config = {
         lift: "0 24px 50px -16px rgba(21, 33, 26, 0.22)",
         "glow-green": "0 0 50px -8px rgba(82, 125, 73, 0.45)",
         card: "0 1px 2px rgba(21,33,26,0.05), 0 12px 32px -12px rgba(21,33,26,0.14)",
+        // Deep cinematic lift for media framed against the forest photo
+        cinematic:
+          "0 1px 0 rgba(255,255,255,0.08) inset, 0 30px 70px -20px rgba(8,15,10,0.65)",
       },
       keyframes: {
         float: {
@@ -73,15 +76,28 @@ const config: Config = {
           "0%, 100%": { opacity: "0.6" },
           "50%": { opacity: "1" },
         },
+        // Slow horizontal fog drift across the hero photo
+        mist: {
+          "0%": { transform: "translateX(-4%)" },
+          "100%": { transform: "translateX(4%)" },
+        },
       },
       animation: {
         float: "float 7s ease-in-out infinite",
         "float-slow": "float 10s ease-in-out infinite",
         "pulse-soft": "pulse-soft 4s ease-in-out infinite",
+        mist: "mist 60s ease-in-out infinite alternate",
+        "mist-slow": "mist 90s ease-in-out infinite alternate-reverse",
       },
       backgroundImage: {
         "hero-radial":
           "radial-gradient(ellipse 80% 60% at 70% 20%, rgba(124,154,104,0.18), transparent)",
+        // Soft edge darkening that keeps focus on the hero copy
+        vignette:
+          "radial-gradient(ellipse 90% 75% at 50% 40%, transparent 55%, rgba(8,15,10,0.55) 100%)",
+        // Horizontal fog band layered over the photo
+        "mist-band":
+          "linear-gradient(105deg, transparent 0%, rgba(214,224,206,0.10) 30%, rgba(214,224,206,0.16) 50%, rgba(214,224,206,0.08) 70%, transparent 100%)",
       },
     },
   },

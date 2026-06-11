@@ -23,7 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Nima Sherpa — Software Engineer",
   description:
-    "Growing ideas into reliable software. Rutgers CS student and software engineer building AI-powered tools, backend systems, and data pipelines. Incoming Java Developer Intern at Fiserv.",
+    "Growing ideas into reliable software. Rutgers CS student and software engineer building AI-powered tools, backend systems, and data pipelines.",
   keywords: [
     "Nima Sherpa",
     "Software Engineer",

@@ -1,3 +1,4 @@
+import Atmosphere from "@/components/Atmosphere";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import ProjectsSection from "@/components/ProjectsSection";
@@ -12,6 +13,7 @@ import Footer from "@/components/Footer";
 export default function Page() {
   return (
     <>
+      <Atmosphere />
       <Navbar />
       <main id="main">
         <Hero />

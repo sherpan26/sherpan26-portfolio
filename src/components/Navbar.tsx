@@ -64,8 +64,10 @@ export default function Navbar() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.21, 0.65, 0.36, 1] }}
         aria-label="Primary"
-        className={`mx-auto flex max-w-6xl items-center justify-between rounded-full border border-white/10 bg-forest-950/90 px-3 py-2 text-cream backdrop-blur-md transition-shadow duration-300 sm:px-4 ${
-          scrolled ? "shadow-lift" : "shadow-soft"
+        className={`mx-auto flex max-w-6xl items-center justify-between rounded-full border px-3 py-2 text-cream backdrop-blur-xl transition-[box-shadow,background-color,border-color] duration-300 sm:px-4 ${
+          scrolled
+            ? "border-white/15 bg-forest-950/85 shadow-cinematic"
+            : "border-white/10 bg-forest-950/60 shadow-soft"
         }`}
       >
         {/* Brand */}
@@ -95,7 +97,7 @@ export default function Navbar() {
                   className={`relative flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors duration-200 ${
                     isActive
                       ? "text-forest-950"
-                      : "text-cream/80 hover:bg-white/10 hover:text-cream"
+                      : "text-cream/75 hover:bg-white/[0.08] hover:text-cream"
                   }`}
                 >
                   {isActive && (
@@ -138,7 +140,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="mx-auto mt-2 max-w-6xl rounded-3xl border border-white/10 bg-forest-950/95 p-3 text-cream shadow-lift backdrop-blur-md lg:hidden"
+            className="mx-auto mt-2 max-w-6xl rounded-3xl border border-white/15 bg-forest-950/90 p-3 text-cream shadow-cinematic backdrop-blur-xl lg:hidden"
           >
             <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {navLinks.map(({ id, label }) => {
