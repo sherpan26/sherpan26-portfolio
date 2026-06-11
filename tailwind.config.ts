@@ -81,6 +81,18 @@ const config: Config = {
           "0%": { transform: "translateX(-4%)" },
           "100%": { transform: "translateX(4%)" },
         },
+        // Moisture specks rising through the light shaft
+        "drift-up": {
+          "0%": { transform: "translateY(12px)", opacity: "0" },
+          "20%": { opacity: "1" },
+          "80%": { opacity: "1" },
+          "100%": { transform: "translateY(-70px)", opacity: "0" },
+        },
+        // Diagonal glass sheen sweeping the hero media frame
+        sheen: {
+          "0%, 55%": { transform: "translateX(-130%) skewX(-14deg)" },
+          "100%": { transform: "translateX(230%) skewX(-14deg)" },
+        },
       },
       animation: {
         float: "float 7s ease-in-out infinite",
@@ -88,6 +100,9 @@ const config: Config = {
         "pulse-soft": "pulse-soft 4s ease-in-out infinite",
         mist: "mist 60s ease-in-out infinite alternate",
         "mist-slow": "mist 90s ease-in-out infinite alternate-reverse",
+        sheen: "sheen 9s ease-in-out infinite",
+        // Per-particle duration/delay overridden inline
+        "drift-up": "drift-up 14s linear infinite",
       },
       backgroundImage: {
         "hero-radial":

@@ -7,6 +7,8 @@ export const site = {
   initials: "NS",
   role: "Software Engineer • Rutgers CS Student • AI + Full-Stack Builder",
   tagline: "Growing ideas into reliable software.",
+  /** Short brand line shown on the hero media frame */
+  heroCaption: "AI + Full-Stack Builder",
   intro:
     "I'm a Rutgers Computer Science student building practical software across backend systems, AI-powered tools, data pipelines, and clean user experiences. I care about shipping useful products, learning fast, and turning real problems into reliable systems.",
   location: "Jersey City, NJ",

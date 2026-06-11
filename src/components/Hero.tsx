@@ -13,11 +13,25 @@ import {
 } from "lucide-react";
 import { site } from "@/data/site";
 
-const FOREST_IMG = "/images/misty-forest.webp";
+const FOREST_IMG = "/images/forest-hero.jpg";
 
 /** Tiny inline placeholder so the photo fades in from mist, not from blank. */
 const FOREST_BLUR =
-  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/2wBDAAICAgICAgMCAgMFAwMDBQYFBQUFBggGBgYGBggKCAgICAgICgoKCgoKCgoMDAwMDAwODg4ODg8PDw8PDw8PDw//2wBDAQICAgQEBAcEBAcQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAAQABADASIAAhEBAxEB/8QAFwAAAwEAAAAAAAAAAAAAAAAAAAQGB//EACIQAAICAQQBBQAAAAAAAAAAAAECAwQRAAUSIUEGEzFRYf/EABUBAQEAAAAAAAAAAAAAAAAAAAQF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECAxIhMf/aAAwDAQACEQMRAD8AwLZPVN7Z9vNCrZeKKVw0iKAQ/HBAOQfkVnTW+eqr2+1mfdLLTSrIWVnxnDgZHQHQ46/dGjUVwjlnXQpcP//Z";
+  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/2wBDAAICAgICAgMCAgMFAwMDBQYFBQUFBggGBgYGBggKCAgICAgICgoKCgoKCgoMDAwMDAwODg4ODg8PDw8PDw8PDw//2wBDAQICAgQEBAcEBAcQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAAKABADASIAAhEBAxEB/8QAFwAAAwEAAAAAAAAAAAAAAAAAAAQGB//EACIQAAICAQQBBQAAAAAAAAAAAAECAwQRAAUSIUEGEzFRYf/EABUBAQEAAAAAAAAAAAAAAAAAAAQF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECAxIhMf/aAAwDAQACEQMRAD8AwLZPVN7Z9vNCrZeKKVw0iKAQ/HBAOQfkVnTW+eqr2+1mfdLLTSrIWVnxnDgZHQHQ46/dGjUVwjlnXQpcP//Z";
+
+/**
+ * Deterministic moisture specks that rise through the light shaft.
+ * Fixed values (not Math.random) keep server/client renders identical.
+ */
+const PARTICLES = [
+  { left: "56%", bottom: "30%", size: 3, duration: 16, delay: 0 },
+  { left: "63%", bottom: "22%", size: 2, duration: 21, delay: 3.5 },
+  { left: "70%", bottom: "34%", size: 4, duration: 18, delay: 7 },
+  { left: "76%", bottom: "26%", size: 2, duration: 23, delay: 1.5 },
+  { left: "82%", bottom: "38%", size: 3, duration: 17, delay: 9 },
+  { left: "60%", bottom: "44%", size: 2, duration: 25, delay: 5 },
+  { left: "88%", bottom: "30%", size: 3, duration: 20, delay: 11 },
+] as const;
 
 const container = {
   hidden: {},
@@ -36,7 +50,7 @@ const item = {
 export default function Hero() {
   const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
-  // Gentle parallax: backdrop sinks slowest, media card next, floating cards fastest
+  // Gentle parallax: backdrop sinks slowest, media card next, floating card fastest
   const photoY = useTransform(scrollY, [0, 600], [0, reduceMotion ? 0 : 80]);
   const sceneY = useTransform(scrollY, [0, 600], [0, reduceMotion ? 0 : 36]);
   const cardsY = useTransform(scrollY, [0, 600], [0, reduceMotion ? 0 : 60]);
@@ -49,7 +63,6 @@ export default function Hero() {
       {/* ——— Cinematic backdrop: misty forest photo + grading layers ——— */}
       <div aria-hidden="true" className="absolute inset-0">
         <motion.div style={{ y: photoY }} className="absolute -inset-y-12 inset-x-0">
-          {/* Soft blur leans into the mist and hides upscaling of the source photo */}
           <Image
             src={FOREST_IMG}
             alt=""
@@ -58,21 +71,40 @@ export default function Hero() {
             placeholder="blur"
             blurDataURL={FOREST_BLUR}
             sizes="100vw"
-            className="scale-[1.06] object-cover blur-[2px]"
+            quality={80}
+            className="scale-[1.04] object-cover object-[62%_45%]"
           />
         </motion.div>
 
-        {/* Color grade: deepen the greens, settle the highlights */}
-        <div className="absolute inset-0 bg-forest-900/25 mix-blend-multiply" />
+        {/* Color grade: settle highlights, deepen the green */}
+        <div className="absolute inset-0 bg-forest-900/20 mix-blend-multiply" />
 
-        {/* Legibility: strong on the copy column, lighter over the media card */}
-        <div className="absolute inset-0 bg-gradient-to-r from-forest-950/90 via-forest-950/55 to-forest-950/25" />
+        {/* Legibility: strong on the copy column, open over the light shaft */}
+        <div className="absolute inset-0 bg-gradient-to-r from-forest-950/90 via-forest-950/50 to-forest-950/15" />
         {/* Seat the navbar */}
         <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-forest-950/80 to-transparent" />
 
         {/* Drifting fog bands — disabled for reduced motion */}
         <div className="absolute inset-y-[18%] -left-[20%] w-[140%] animate-mist bg-mist-band motion-reduce:animate-none" />
         <div className="absolute inset-y-[42%] -left-[20%] w-[140%] animate-mist-slow bg-mist-band opacity-70 motion-reduce:animate-none" />
+
+        {/* Moisture specks rising through the light — hidden for reduced motion */}
+        <div className="absolute inset-0 hidden motion-reduce:!hidden sm:block">
+          {PARTICLES.map((p, i) => (
+            <span
+              key={i}
+              className="absolute animate-drift-up rounded-full bg-cream/40 blur-[1px]"
+              style={{
+                left: p.left,
+                bottom: p.bottom,
+                width: p.size,
+                height: p.size,
+                animationDuration: `${p.duration}s`,
+                animationDelay: `${p.delay}s`,
+              }}
+            />
+          ))}
+        </div>
 
         {/* Vignette + filmic grain */}
         <div className="absolute inset-0 bg-vignette" />
@@ -94,21 +126,21 @@ export default function Hero() {
 
           <motion.h1
             variants={item}
-            className="mt-6 font-serif text-5xl font-semibold leading-[1.04] tracking-tight text-cream-soft drop-shadow-[0_2px_24px_rgba(8,15,10,0.55)] sm:text-6xl lg:text-7xl"
+            className="mt-6 font-serif text-5xl font-semibold leading-[1.04] tracking-tight text-cream-soft drop-shadow-[0_2px_24px_rgba(8,15,10,0.55)] sm:text-6xl lg:text-[5.5rem]"
           >
             {site.name}
           </motion.h1>
 
           <motion.p
             variants={item}
-            className="mt-5 text-base font-medium text-moss-300 sm:text-lg"
+            className="mt-6 text-[13px] font-semibold uppercase tracking-[0.2em] text-moss-300 sm:text-sm"
           >
             {site.role}
           </motion.p>
 
           <motion.p
             variants={item}
-            className="mt-4 max-w-xl text-balance leading-relaxed text-cream/80"
+            className="mt-5 max-w-xl text-balance leading-relaxed text-cream/80"
           >
             {site.intro}
           </motion.p>
@@ -127,7 +159,7 @@ export default function Hero() {
             </span>
           </motion.div>
 
-          <motion.div variants={item} className="mt-8 flex flex-wrap gap-3">
+          <motion.div variants={item} className="mt-9 flex flex-wrap gap-3">
             <HeroButton href="#projects" variant="solid" icon={Rocket}>
               View Projects
             </HeroButton>
@@ -151,7 +183,7 @@ export default function Hero() {
           </motion.a>
         </motion.div>
 
-        {/* ——— Right: framed forest media card + floating cards ——— */}
+        {/* ——— Right: framed forest media card + floating accent ——— */}
         <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
           <motion.div
             style={{ y: sceneY }}
@@ -161,53 +193,46 @@ export default function Hero() {
             className="relative overflow-hidden rounded-[2.5rem] rounded-tr-[6rem] border border-white/15 shadow-cinematic"
           >
             <div className="relative aspect-[6/5]">
-              {/* Sharper second crop of the same photo — native-resolution at card size */}
+              {/* Sharper crop of the same photo, framed on the light shaft */}
               <Image
                 src={FOREST_IMG}
-                alt="Misty evergreen forest valley at dawn"
+                alt="Sunlight breaking through a misty evergreen forest"
                 fill
                 placeholder="blur"
                 blurDataURL={FOREST_BLUR}
                 sizes="(min-width: 1024px) 42vw, (min-width: 640px) 36rem, 92vw"
-                className="object-cover"
+                quality={82}
+                className="object-cover object-[70%_40%]"
               />
-              {/* Inner grade + glass caption strip */}
-              <div className="absolute inset-0 bg-gradient-to-t from-forest-950/70 via-transparent to-forest-950/20" />
+              {/* Inner grade */}
+              <div className="absolute inset-0 bg-gradient-to-t from-forest-950/70 via-transparent to-forest-950/15" />
+
+              {/* Glass moisture sheen drifting across the frame */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-sheen bg-gradient-to-r from-transparent via-white/[0.07] to-transparent motion-reduce:hidden"
+              />
+
+              {/* Minimal brand strip */}
               <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-forest-950/55 px-4 py-3 backdrop-blur-md">
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-moss-300">
-                    <Leaf className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{site.tagline}</span>
-                  </p>
-                  <p className="mt-0.5 truncate font-serif text-sm font-semibold text-cream-soft">
-                    {site.location}
-                  </p>
-                </div>
-                <GrowthSpark className="h-8 w-24 shrink-0" />
+                <p className="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-moss-300">
+                  <Leaf className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{site.heroCaption}</span>
+                </p>
+                <GrowthSpark className="hidden h-7 w-20 shrink-0 sm:block" />
               </div>
             </div>
           </motion.div>
 
-          {/* Floating cards drift slightly faster for depth.
+          {/* Floating glass card drifts slightly faster for depth.
               `absolute inset-0` keeps the layer's box identical to the
-              media card so the cards stay anchored once the transform
-              becomes their containing block. */}
+              media card so it stays anchored once the transform
+              becomes its containing block. */}
           <motion.div
             style={{ y: cardsY }}
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.55 }}
-              className="absolute -left-3 bottom-20 sm:-left-8"
-            >
-              <div className={reduceMotion ? "" : "animate-float"}>
-                <CodeCard />
-              </div>
-            </motion.div>
-
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -252,30 +277,6 @@ function HeroButton({
       <Icon className="h-4 w-4" aria-hidden="true" />
       {children}
     </motion.a>
-  );
-}
-
-function CodeCard() {
-  return (
-    <div className="w-[230px] rounded-2xl border border-white/15 bg-forest-950/90 p-4 font-mono text-[11px] leading-relaxed shadow-cinematic backdrop-blur-md sm:w-[250px]">
-      <div className="mb-3 flex gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#e0907a]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-[#e4cd87]" />
-        <span className="h-2.5 w-2.5 rounded-full bg-moss-400" />
-      </div>
-      <pre className="text-moss-300">
-        <code>
-          <span className="text-sand-300">const</span>{" "}
-          <span className="text-cream-soft">builder</span> = (){" "}
-          <span className="text-sand-300">=&gt;</span> ({"{"}
-          {"\n"}
-          {"  "}purpose: <span className="text-[#cbe3b4]">&apos;impact&apos;</span>,{"\n"}
-          {"  "}code: <span className="text-[#cbe3b4]">&apos;clean&apos;</span>,{"\n"}
-          {"  "}mindset: <span className="text-[#cbe3b4]">&apos;growth&apos;</span>,{"\n"}
-          {"}"});
-        </code>
-      </pre>
-    </div>
   );
 }
 
