@@ -1,21 +1,26 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Github, Leaf, Sparkles, X } from "lucide-react";
 import type { FeaturedProject } from "@/data/projects";
+import { ProjectBanner } from "@/components/ProjectCard";
 
 type CaseStudyModalProps = {
   project: FeaturedProject | null;
   onClose: () => void;
 };
 
+const CONTENT_SPRING = { type: "spring" as const, stiffness: 260, damping: 30, mass: 0.9 };
+
 export default function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const reduceMotion = useReducedMotion();
 
-  // Lock page scroll and wire up Escape while open
+  // Lock page scroll, move focus in, restore it on close, and wire up Escape.
   useEffect(() => {
     if (!project) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
@@ -27,6 +32,7 @@ export default function CaseStudyModal({ project, onClose }: CaseStudyModalProps
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
+      previouslyFocused?.focus?.();
     };
   }, [project, onClose]);
 
@@ -34,10 +40,11 @@ export default function CaseStudyModal({ project, onClose }: CaseStudyModalProps
     <AnimatePresence>
       {project && (
         <motion.div
+          key="case-study-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.25 }}
           className="fixed inset-0 z-[70] flex items-end justify-center bg-forest-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-6"
           onClick={onClose}
         >
@@ -45,45 +52,57 @@ export default function CaseStudyModal({ project, onClose }: CaseStudyModalProps
             role="dialog"
             aria-modal="true"
             aria-labelledby={`case-study-title-${project.slug}`}
-            initial={{ opacity: 0, y: 40, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 40, scale: 0.98 }}
-            transition={{ duration: 0.3, ease: [0.21, 0.65, 0.36, 1] }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-white/40 bg-cream-soft shadow-lift sm:rounded-3xl dark:border-white/10 dark:bg-night-card"
+            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-white/40 bg-cream-soft shadow-lift sm:rounded-3xl dark:border-white/10 dark:bg-night-card"
           >
-            {/* Header */}
-            <div className="sticky top-0 z-10 border-b border-forest-200/60 bg-cream-soft/95 px-6 py-5 backdrop-blur-md sm:px-8 dark:border-forest-800/60 dark:bg-night-card/95">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-forest-600 dark:text-forest-400">
-                    Case Study · {project.dates}
-                  </p>
-                  <h3
-                    id={`case-study-title-${project.slug}`}
-                    className="mt-1 font-serif text-2xl font-semibold text-ink dark:text-cream-soft"
-                  >
-                    {project.title}
-                  </h3>
-                </div>
-                <button
-                  ref={closeButtonRef}
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close case study"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-forest-600/10 text-forest-700 transition-colors hover:bg-forest-600 hover:text-cream-soft dark:bg-forest-500/15 dark:text-forest-300"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+            {/* Hero banner — morphs up from the project card via shared layoutId */}
+            <div className="relative">
+              <ProjectBanner
+                project={project}
+                className="h-32 w-full rounded-t-3xl sm:h-36"
+              />
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={onClose}
+                aria-label="Close case study"
+                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-forest-950/40 text-cream-soft backdrop-blur-md transition-colors hover:bg-forest-950/70"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            <div className="space-y-7 px-6 py-7 sm:px-8">
+            {/* Body content fades/slides in over the morphing banner */}
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...CONTENT_SPRING, delay: 0.08 }}
+              className="space-y-7 px-6 py-7 sm:px-8"
+            >
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-forest-600 dark:text-forest-400">
+                  Case Study · {project.dates}
+                </p>
+                <h3
+                  id={`case-study-title-${project.slug}`}
+                  className="mt-1 font-serif text-2xl font-semibold text-ink dark:text-cream-soft"
+                >
+                  {project.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft dark:text-moss-300">
+                  {project.description}
+                </p>
+              </div>
+
               <Block heading="Problem">{project.caseStudy.problem}</Block>
               <Block heading="Solution">{project.caseStudy.solution}</Block>
 
               <div>
-                <BlockHeading>Features</BlockHeading>
+                <BlockHeading>Core Features</BlockHeading>
                 <ul className="mt-2.5 space-y-2">
                   {project.caseStudy.features.map((feature) => (
                     <li
@@ -161,7 +180,7 @@ export default function CaseStudyModal({ project, onClose }: CaseStudyModalProps
                   </span>
                 )}
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         </motion.div>
       )}

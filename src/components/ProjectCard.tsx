@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import {
   Activity,
   BookOpenText,
@@ -10,11 +10,55 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { FeaturedProject } from "@/data/projects";
+import TiltCard from "@/components/TiltCard";
 
 const featuredIcons = {
   sparkles: Sparkles,
   activity: Activity,
 } as const;
+
+/** Shared `layoutId` prefix so the card banner can morph into the modal hero. */
+export const bannerLayoutId = (slug: string) => `project-banner-${slug}`;
+
+/**
+ * Gradient "browser window" banner. Rendered both on the card and at the top
+ * of the case-study modal with a matching `layoutId`, so Motion morphs one
+ * into the other when the modal opens.
+ */
+export function ProjectBanner({
+  project,
+  className = "",
+}: {
+  project: FeaturedProject;
+  className?: string;
+}) {
+  const Icon = featuredIcons[project.icon];
+
+  return (
+    <motion.div
+      layoutId={bannerLayoutId(project.slug)}
+      className={`relative overflow-hidden bg-gradient-to-br ${project.thumbGradient} ${className}`}
+    >
+      <motion.div layout="position" className="flex items-center gap-1.5 px-4 pt-3.5">
+        <span className="h-2 w-2 rounded-full bg-white/30" />
+        <span className="h-2 w-2 rounded-full bg-white/30" />
+        <span className="h-2 w-2 rounded-full bg-white/30" />
+        <span className="ml-2 hidden h-4 flex-1 rounded-full bg-white/10 sm:block" />
+      </motion.div>
+
+      <motion.div layout="position" className="relative px-5 pb-6 pt-5">
+        <Icon
+          className="absolute -right-4 -top-2 h-28 w-28 text-white/[0.07]"
+          aria-hidden="true"
+        />
+        <p className="font-serif text-2xl font-semibold text-cream-soft">
+          {project.thumbHeadline}
+        </p>
+        <p className="mt-1 text-xs text-cream/70">{project.thumbSub}</p>
+      </motion.div>
+    </motion.div>
+  );
+}
 
 type FeaturedProjectCardProps = {
   project: FeaturedProject;
@@ -29,38 +73,27 @@ export default function FeaturedProjectCard({
   flip = false,
   onOpenCaseStudy,
 }: FeaturedProjectCardProps) {
-  const Icon = featuredIcons[project.icon];
-
   return (
-    <motion.article
-      whileHover={{ y: -4 }}
-      transition={{ type: "spring", stiffness: 300, damping: 26 }}
-      className="group glass-card grid overflow-hidden transition-shadow duration-300 hover:shadow-lift lg:grid-cols-[0.85fr_1.15fr]"
-    >
-      {/* Stylized "browser window" thumbnail */}
+    <TiltCard className="group glass-card relative grid overflow-hidden transition-shadow duration-300 hover:shadow-lift lg:grid-cols-[0.85fr_1.15fr]">
+      {/* Thumbnail — clicking it opens the case study */}
       <div className={`p-3 lg:p-4 ${flip ? "lg:order-2 lg:pl-0" : "lg:pr-0"}`}>
-        <div
-          className={`relative h-full min-h-[200px] overflow-hidden rounded-2xl bg-gradient-to-br ${project.thumbGradient}`}
+        <button
+          type="button"
+          onClick={onOpenCaseStudy}
+          aria-label={`Open ${project.title} case study`}
+          className="relative block h-full w-full min-h-[200px] overflow-hidden rounded-2xl text-left"
         >
-          <div className="flex items-center gap-1.5 px-4 pt-3.5">
-            <span className="h-2 w-2 rounded-full bg-white/30" />
-            <span className="h-2 w-2 rounded-full bg-white/30" />
-            <span className="h-2 w-2 rounded-full bg-white/30" />
-            <span className="ml-2 hidden h-4 flex-1 rounded-full bg-white/10 sm:block" />
-          </div>
+          <ProjectBanner
+            project={project}
+            className="absolute inset-0 h-full w-full rounded-2xl"
+          />
 
-          <div className="relative px-5 pb-6 pt-5 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
-            <Icon
-              className="absolute -right-4 -top-2 h-28 w-28 text-white/[0.07]"
-              aria-hidden="true"
-            />
-            <p className="font-serif text-2xl font-semibold text-cream-soft">
-              {project.thumbHeadline}
-            </p>
-            <p className="mt-1 text-xs text-cream/70">{project.thumbSub}</p>
-
-            {/* Abstract UI skeleton */}
-            <div className="mt-6 space-y-2" aria-hidden="true">
+          {/* Abstract UI skeleton — card-only flourish, sits above the banner */}
+          <div
+            className="relative px-5 pb-6 pt-[4.75rem] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            aria-hidden="true"
+          >
+            <div className="mt-6 space-y-2">
               <div className="flex gap-2">
                 <div className="h-12 flex-1 rounded-lg bg-white/10 p-2">
                   <div className="h-1.5 w-3/4 rounded-full bg-white/25" />
@@ -82,7 +115,7 @@ export default function FeaturedProjectCard({
               </div>
             </div>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Body */}
@@ -102,27 +135,35 @@ export default function FeaturedProjectCard({
           </span>
         </div>
 
-        <h3 className="mt-3 font-serif text-2xl font-semibold text-ink dark:text-cream-soft">
-          {project.title}
-        </h3>
-        <p className="mt-2 text-sm leading-relaxed text-ink-soft dark:text-moss-300">
-          {project.description}
-        </p>
+        {/* Title + summary + bullets open the case study too */}
+        <button
+          type="button"
+          onClick={onOpenCaseStudy}
+          className="mt-3 block rounded-xl text-left transition-colors"
+          aria-label={`Open ${project.title} case study`}
+        >
+          <h3 className="font-serif text-2xl font-semibold text-ink transition-colors group-hover:text-forest-700 dark:text-cream-soft dark:group-hover:text-forest-200">
+            {project.title}
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft dark:text-moss-300">
+            {project.description}
+          </p>
 
-        <ul className="mt-4 space-y-2">
-          {project.bullets.map((bullet) => (
-            <li
-              key={bullet}
-              className="flex gap-2.5 text-sm leading-relaxed text-ink-soft dark:text-moss-300"
-            >
-              <Leaf
-                className="mt-1 h-3.5 w-3.5 shrink-0 text-forest-500 dark:text-forest-400"
-                aria-hidden="true"
-              />
-              {bullet}
-            </li>
-          ))}
-        </ul>
+          <ul className="mt-4 space-y-2">
+            {project.bullets.map((bullet) => (
+              <li
+                key={bullet}
+                className="flex gap-2.5 text-sm leading-relaxed text-ink-soft dark:text-moss-300"
+              >
+                <Leaf
+                  className="mt-1 h-3.5 w-3.5 shrink-0 text-forest-500 dark:text-forest-400"
+                  aria-hidden="true"
+                />
+                {bullet}
+              </li>
+            ))}
+          </ul>
+        </button>
 
         <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies used">
           {project.tech.map((tech) => (
@@ -167,6 +208,6 @@ export default function FeaturedProjectCard({
           )}
         </div>
       </div>
-    </motion.article>
+    </TiltCard>
   );
 }

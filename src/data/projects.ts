@@ -1,3 +1,26 @@
+/**
+ * Buckets used by the Featured Projects filter row. Each project lists the
+ * categories it belongs to so a single filter can drive both grids.
+ */
+export type ProjectCategory =
+  | "AI"
+  | "Full-Stack"
+  | "Data"
+  | "Systems"
+  | "Backend";
+
+/** Filter chip order — "All" is the default/reset state. */
+export const projectFilters = [
+  "All",
+  "AI",
+  "Full-Stack",
+  "Data",
+  "Systems",
+  "Backend",
+] as const;
+
+export type ProjectFilter = (typeof projectFilters)[number];
+
 export type CaseStudy = {
   problem: string;
   solution: string;
@@ -14,6 +37,8 @@ export type FeaturedProject = {
   description: string;
   dates: string;
   tags: string[];
+  /** Filter buckets this project matches */
+  categories: ProjectCategory[];
   tech: string[];
   bullets: string[];
   icon: "sparkles" | "activity";
@@ -32,9 +57,23 @@ export type MiniProject = {
   description: string;
   tech: string[];
   tags: string[];
+  /** Filter buckets this project matches */
+  categories: ProjectCategory[];
   icon: "utensils" | "clipboard" | "car" | "cpu" | "terminal" | "radar";
   githubUrl: string;
 };
+
+/**
+ * True when a project should show for the given filter.
+ * "All" matches everything; otherwise the filter must be one of the
+ * project's categories.
+ */
+export function matchesFilter(
+  project: { categories: ProjectCategory[] },
+  filter: ProjectFilter
+): boolean {
+  return filter === "All" || project.categories.includes(filter);
+}
 
 export const featuredProjects: FeaturedProject[] = [
   {
@@ -44,6 +83,7 @@ export const featuredProjects: FeaturedProject[] = [
       "AI-powered video analysis platform that turns a YouTube URL into an explainable scorecard and saved report for creators.",
     dates: "May 2026 – Present",
     tags: ["AI", "Full-Stack", "Product"],
+    categories: ["AI", "Full-Stack", "Backend"],
     tech: [
       "Next.js",
       "TypeScript",
@@ -95,6 +135,7 @@ export const featuredProjects: FeaturedProject[] = [
       "Streaming sentiment pipeline that scores tweets in real time and visualizes shifts in a live dashboard.",
     dates: "Jun 2025 – Jul 2025",
     tags: ["Data Engineering", "Streaming", "NLP"],
+    categories: ["Data", "Backend"],
     tech: ["Python", "FastAPI", "Kafka", "MongoDB", "Streamlit"],
     bullets: [
       "Built a sentiment pipeline using Kafka and FastAPI, processing 150+ tweets per session and visualizing results in Streamlit.",
@@ -144,6 +185,7 @@ export const miniProjects: MiniProject[] = [
       "AI-powered meal recommendations from dining hall menus, preferences, and nutrition goals.",
     tech: ["Python", "Flask", "React", "Gemini API"],
     tags: ["AI", "Full-Stack"],
+    categories: ["AI", "Full-Stack"],
     icon: "utensils",
     githubUrl: "https://github.com/sherpan26/AI-Dining-Hall-Meal-Planner",
   },
@@ -154,18 +196,9 @@ export const miniProjects: MiniProject[] = [
       "Assistant that helps people work through complex forms more clearly.",
     tech: ["AI", "Automation"],
     tags: ["AI Tool"],
+    categories: ["AI"],
     icon: "clipboard",
     githubUrl: "https://github.com/sherpan26/ClearFormAssist-",
-  },
-  {
-    slug: "vehicle-lease-analyzer",
-    title: "Vehicle Lease Analyzer",
-    description:
-      "Breaks down vehicle lease terms to compare true costs across offers.",
-    tech: ["Data Analysis"],
-    tags: ["Finance", "Tooling"],
-    icon: "car",
-    githubUrl: "https://github.com/sherpan26/VehicleLeaseAnalyzer",
   },
   {
     slug: "memoryforge-allocator",
@@ -174,6 +207,7 @@ export const miniProjects: MiniProject[] = [
       "Custom memory allocator built from scratch, managing allocation and freeing by hand.",
     tech: ["C", "Systems"],
     tags: ["Systems"],
+    categories: ["Systems"],
     icon: "cpu",
     githubUrl: "https://github.com/sherpan26/MemoryForge_Allocator",
   },
@@ -184,6 +218,7 @@ export const miniProjects: MiniProject[] = [
       "Unix shell implemented in C with command parsing and process control.",
     tech: ["C", "Linux"],
     tags: ["Systems"],
+    categories: ["Systems"],
     icon: "terminal",
     githubUrl: "https://github.com/sherpan26/Custom-Unix-Shell-in-C",
   },
@@ -194,6 +229,7 @@ export const miniProjects: MiniProject[] = [
       "Time-series anomaly detection experiments on sensor-style data.",
     tech: ["Python", "Pandas"],
     tags: ["ML", "Data"],
+    categories: ["Data"],
     icon: "radar",
     githubUrl: "https://github.com/sherpan26/AnomalyDetection",
   },
