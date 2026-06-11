@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Keep anchored sections clear of the floating navbar */
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    @apply bg-cream text-ink antialiased dark:bg-night dark:text-cream-soft;
+  }
+
+  ::selection {
+    @apply bg-forest-500/30 text-ink dark:text-cream-soft;
+  }
+
+  /* Slim, theme-aware scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-forest-300/70 dark:bg-forest-700;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-forest-500 ring-offset-2 ring-offset-cream dark:ring-offset-night;
+  }
+}
+
+@layer components {
+  /* Frosted glass card used across sections */
+  .glass-card {
+    @apply rounded-3xl border border-white/60 bg-white/55 shadow-card backdrop-blur-md
+      dark:border-white/10 dark:bg-night-card/70;
+  }
+
+  .section-shell {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .tech-pill {
+    @apply inline-flex items-center rounded-full border border-forest-200/80 bg-forest-50/80 px-3 py-1
+      text-xs font-medium text-forest-700 transition-colors duration-200
+      hover:border-forest-400 hover:bg-forest-100
+      dark:border-forest-800 dark:bg-forest-950/60 dark:text-forest-200 dark:hover:border-forest-600;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
