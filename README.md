@@ -1,7 +1,6 @@
 # Nima Sherpa — Portfolio
 
-A nature-inspired software engineer portfolio for Nima Sherpa — Rutgers CS student, incoming Java Developer Intern at Fiserv. Deep forest greens, glassmorphism, and smooth motion — built to feel calm, premium, and recruiter-ready.
-
+A nature-inspired software engineer portfolio for Nima Sherpa — Rutgers CS student. 
 **Tagline:** *Growing ideas into reliable software.*
 
 ## Tech stack
