@@ -93,8 +93,7 @@ export default function Hero() {
                 className="h-4 w-4 text-forest-600 dark:text-forest-400"
                 aria-hidden="true"
               />
-              {site.education.degree} · {site.education.graduation} · GPA{" "}
-              {site.education.gpa}
+              {site.education.degree} · GPA {site.education.gpa}
             </span>
           </motion.div>
 
@@ -162,17 +161,6 @@ export default function Hero() {
             >
               <div className={reduceMotion ? "" : "animate-float-slow"}>
                 <PurposeCard />
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.85 }}
-              className="absolute -bottom-7 right-4 sm:right-0"
-            >
-              <div className={reduceMotion ? "" : "animate-float"}>
-                <IncomingCard />
               </div>
             </motion.div>
           </motion.div>
@@ -345,24 +333,6 @@ function PurposeCard() {
         />
         <circle cx="118" cy="4" r="3" fill="#527d49" />
       </svg>
-    </div>
-  );
-}
-
-function IncomingCard() {
-  return (
-    <div className="flex items-center gap-3 rounded-2xl border border-white/50 bg-white/70 px-4 py-3 shadow-soft backdrop-blur-md dark:border-white/10 dark:bg-night-card/90">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-600/15 text-forest-700 dark:bg-forest-500/20 dark:text-forest-300">
-        <Briefcase className="h-5 w-5" />
-      </span>
-      <div>
-        <p className="text-xs font-medium text-ink-soft dark:text-moss-300">
-          Incoming Java Developer Intern
-        </p>
-        <p className="font-serif text-lg font-bold leading-tight text-ink dark:text-cream-soft">
-          Fiserv · Summer 2026
-        </p>
-      </div>
     </div>
   );
 }

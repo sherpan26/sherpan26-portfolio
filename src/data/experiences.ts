@@ -13,21 +13,6 @@ export type Experience = {
 
 export const experiences: Experience[] = [
   {
-    id: "fiserv",
-    role: "Java Developer Intern",
-    organization: "Fiserv",
-    dates: "Jun 2026 – Aug 2026",
-    location: "Berkley Heights, NJ",
-    status: "incoming",
-    icon: "code",
-    bullets: [
-      "Incoming Java Developer Intern at Fiserv focused on enterprise software engineering and financial technology systems.",
-      "Preparing to contribute to backend development, testing, debugging, and production engineering workflows.",
-      "Building strong foundations in Java, Spring Boot, REST APIs, SQL, and scalable software development.",
-    ],
-    tech: ["Java", "Spring Boot", "REST APIs", "SQL", "Git"],
-  },
-  {
     id: "agriai",
     role: "Software Engineering Intern",
     organization: "AgriAI Technologies, Inc.",

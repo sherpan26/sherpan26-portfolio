@@ -13,7 +13,6 @@ export const site = {
   education: {
     school: "Rutgers University, New Brunswick",
     degree: "B.S. in Computer Science",
-    graduation: "Expected Dec 2026",
     gpa: "3.8/4.0",
   },
   email: "nima.sherpa.tech1@gmail.com",

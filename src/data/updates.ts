@@ -36,7 +36,7 @@ export const updates: Update[] = [
     title: "Lessons from My Internship",
     date: "Coming soon",
     description:
-      "Key takeaways from building anomaly-detection pipelines at AgriAI — and what's ahead at Fiserv.",
+      "Key takeaways from building anomaly-detection pipelines at AgriAI — and what's ahead.",
     type: "blog",
     thumbGradient: "from-ink via-forest-900 to-forest-600",
     thumbLabel: "INTERNSHIP LESSONS",
