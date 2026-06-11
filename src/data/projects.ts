@@ -41,7 +41,9 @@ export type FeaturedProject = {
   categories: ProjectCategory[];
   tech: string[];
   bullets: string[];
-  icon: "sparkles" | "activity";
+  icon: "sparkles" | "activity" | "utensils";
+  /** Which CSS product mockup the card thumbnail renders */
+  mockup: "dining" | "scorecard";
   thumbGradient: string;
   thumbHeadline: string;
   thumbSub: string;
@@ -59,7 +61,7 @@ export type MiniProject = {
   tags: string[];
   /** Filter buckets this project matches */
   categories: ProjectCategory[];
-  icon: "utensils" | "clipboard" | "car" | "cpu" | "terminal" | "radar";
+  icon: "activity" | "cpu" | "terminal" | "radar";
   githubUrl: string;
 };
 
@@ -76,6 +78,62 @@ export function matchesFilter(
 }
 
 export const featuredProjects: FeaturedProject[] = [
+  {
+    slug: "rutgers-dining-ai",
+    title: "Rutgers Dining AI",
+    description:
+      "AI-powered dining companion that turns Rutgers live dining hall menus into personalized meal recommendations, accurate meal logs, and weekly nutrition insights.",
+    dates: "Jun 2026 – Present",
+    tags: ["AI", "Full-Stack", "Product"],
+    categories: ["AI", "Full-Stack"],
+    tech: [
+      "Next.js",
+      "TypeScript",
+      "Gemini API",
+      "Nutrislice API",
+      "FoodPro",
+      "Tailwind",
+      "Vercel",
+    ],
+    bullets: [
+      "Built an AI dining companion that recommends Rutgers dining hall meals from live menu data and user nutrition goals.",
+      "Integrated Nutrislice menu data with FoodPro fallback to keep recommendations available when one source is missing.",
+      "Added remaining-target recommendations that adapt meals to what users already logged that day.",
+      "Built saved plate library, portion-adjusted meal logging, calendar history, and weekly insights.",
+    ],
+    icon: "utensils",
+    mockup: "dining",
+    thumbGradient: "from-[#2d060e] via-[#6f101f] to-[#a61b30]",
+    thumbHeadline: "Eat for your goals on campus.",
+    thumbSub: "Live menus • Macros • AI plates",
+    githubUrl: "https://github.com/sherpan26/AI-Dining-Hall-Meal-Planner",
+    // demoUrl: "[ADD LIVE VERCEL URL]" — set when deployed; card shows "Demo coming soon" until then
+    caseStudy: {
+      problem:
+        "Students with nutrition goals face rotating menus across four dining halls. Figuring out what to eat to hit daily macros — and tracking what was actually eaten — is slow, manual, and easy to abandon.",
+      solution:
+        "An AI dining companion: pick a goal, and the app turns today's live Rutgers menus into goal-matched plates with full macros, then closes the loop with portion-adjusted logging, calendar history, and weekly insights.",
+      features: [
+        "AI meal recommendations built from live dining hall menu data and user nutrition goals",
+        "Nutrislice menu integration with FoodPro fallback so recommendations survive a missing data source",
+        "Remaining-target recommendations that adapt to what's already been logged that day",
+        "Saved plate library and portion-adjusted meal logging",
+        "Calendar history, weekly insights, and trusted nutrition resources",
+        "Preferences, saved meals, and logs persisted with localStorage — deployable without auth or a database",
+      ],
+      challenge:
+        "Keeping recommendations trustworthy when menu data is incomplete: reconciling Nutrislice and FoodPro sources behind one interface, and recomputing suggestions against each user's remaining daily targets instead of static goals.",
+      impact:
+        "Turns 'what should I eat at the dining hall?' into a one-tap answer matched to personal goals — with logs and weekly trends that work instantly for any student, no account required.",
+      learned:
+        "Designing graceful fallbacks across third-party data sources, structuring AI recommendations around live structured menu data, and building a fully client-persisted app that ships without backend state.",
+      future: [
+        "Hosted live demo on Vercel",
+        "Cross-device sync once accounts are added",
+        "Hall-aware plate suggestions based on walking distance and hours",
+      ],
+    },
+  },
   {
     slug: "creators-hub",
     title: "Creator's Hub",
@@ -99,8 +157,9 @@ export const featuredProjects: FeaturedProject[] = [
       "Implemented 5 server API routes for YouTube, Gemini, and reports, securing keys and standardizing errors.",
     ],
     icon: "sparkles",
-    thumbGradient: "from-forest-900 via-forest-800 to-forest-600",
-    thumbHeadline: "Your creator HQ",
+    mockup: "scorecard",
+    thumbGradient: "from-forest-950 via-ink to-[#16242c]",
+    thumbHeadline: "Score your next upload.",
     thumbSub: "Analyze • Score • Improve",
     githubUrl: "https://github.com/sherpan26/creators-hub",
     caseStudy: {
@@ -128,49 +187,6 @@ export const featuredProjects: FeaturedProject[] = [
       ],
     },
   },
-  {
-    slug: "tweet-pulse",
-    title: "Real-Time Twitter Sentiment Tracker",
-    description:
-      "Streaming sentiment pipeline that scores tweets in real time and visualizes shifts in a live dashboard.",
-    dates: "Jun 2025 – Jul 2025",
-    tags: ["Data Engineering", "Streaming", "NLP"],
-    categories: ["Data", "Backend"],
-    tech: ["Python", "FastAPI", "Kafka", "MongoDB", "Streamlit"],
-    bullets: [
-      "Built a sentiment pipeline using Kafka and FastAPI, processing 150+ tweets per session and visualizing results in Streamlit.",
-      "Implemented 3-class and compound sentiment scoring.",
-      "Stored text, timestamp, metadata, and scores in MongoDB for filtering and analysis.",
-    ],
-    icon: "activity",
-    thumbGradient: "from-forest-950 via-ink to-forest-800",
-    thumbHeadline: "Signal from the noise",
-    thumbSub: "Stream • Score • Visualize",
-    githubUrl: "https://github.com/sherpan26/tweet-pulse",
-    caseStudy: {
-      problem:
-        "Sentiment around a topic shifts minute to minute. Batch analysis misses the movement, and reading streams manually doesn't scale past a handful of tweets.",
-      solution:
-        "An event-driven pipeline: tweets flow through Kafka into a FastAPI scoring service, get classified with 3-class and compound sentiment scores, land in MongoDB, and surface in a live Streamlit dashboard.",
-      features: [
-        "Kafka-backed streaming ingestion processing 150+ tweets per session",
-        "3-class and compound sentiment scoring",
-        "MongoDB persistence of text, timestamp, metadata, and scores",
-        "Streamlit dashboard for live visualization, filtering, and analysis",
-      ],
-      challenge:
-        "Coordinating a multi-service streaming system — producer, broker, scoring API, storage, and dashboard — so messages flow reliably end to end without dropping or double-processing records.",
-      impact:
-        "Live visibility into how sentiment moves during a session, with every scored tweet stored for later filtering and analysis instead of disappearing with the stream.",
-      learned:
-        "Event-driven architecture with Kafka, designing document schemas for streaming records in MongoDB, and packaging ML scoring behind a FastAPI service.",
-      future: [
-        "Hosted demo deployment",
-        "Richer NLP models for sarcasm and context",
-        "Alerting on sudden sentiment spikes",
-      ],
-    },
-  },
 ];
 
 /**
@@ -179,26 +195,15 @@ export const featuredProjects: FeaturedProject[] = [
  */
 export const miniProjects: MiniProject[] = [
   {
-    slug: "ai-meal-planner",
-    title: "AI Dining Hall Meal Planner",
+    slug: "tweet-pulse",
+    title: "Real-Time Tweet Sentiment Tracker",
     description:
-      "AI-powered meal recommendations from dining hall menus, preferences, and nutrition goals.",
-    tech: ["Python", "Flask", "React", "Gemini API"],
-    tags: ["AI", "Full-Stack"],
-    categories: ["AI", "Full-Stack"],
-    icon: "utensils",
-    githubUrl: "https://github.com/sherpan26/AI-Dining-Hall-Meal-Planner",
-  },
-  {
-    slug: "clearformassist",
-    title: "ClearFormAssist",
-    description:
-      "Assistant that helps people work through complex forms more clearly.",
-    tech: ["AI", "Automation"],
-    tags: ["AI Tool"],
-    categories: ["AI"],
-    icon: "clipboard",
-    githubUrl: "https://github.com/sherpan26/ClearFormAssist-",
+      "Real-time sentiment dashboard that analyzes social posts and visualizes positive, neutral, and negative trends.",
+    tech: ["Python", "Kafka", "FastAPI", "MongoDB"],
+    tags: ["Data", "NLP"],
+    categories: ["Data", "Backend"],
+    icon: "activity",
+    githubUrl: "https://github.com/sherpan26/tweet-pulse",
   },
   {
     slug: "memoryforge-allocator",

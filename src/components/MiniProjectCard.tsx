@@ -2,21 +2,17 @@
 
 import { motion } from "framer-motion";
 import {
-  Car,
-  ClipboardList,
+  Activity,
   Cpu,
   Github,
   Radar,
   SquareTerminal,
-  UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
 import type { MiniProject } from "@/data/projects";
 
 const miniIcons: Record<MiniProject["icon"], LucideIcon> = {
-  utensils: UtensilsCrossed,
-  clipboard: ClipboardList,
-  car: Car,
+  activity: Activity,
   cpu: Cpu,
   terminal: SquareTerminal,
   radar: Radar,

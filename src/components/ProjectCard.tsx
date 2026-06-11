@@ -8,6 +8,7 @@ import {
   Github,
   Leaf,
   Sparkles,
+  UtensilsCrossed,
 } from "lucide-react";
 import type { FeaturedProject } from "@/data/projects";
 import TiltCard from "@/components/TiltCard";
@@ -15,6 +16,7 @@ import TiltCard from "@/components/TiltCard";
 const featuredIcons = {
   sparkles: Sparkles,
   activity: Activity,
+  utensils: UtensilsCrossed,
 } as const;
 
 /** Shared `layoutId` prefix so the card banner can morph into the modal hero. */
@@ -60,6 +62,133 @@ export function ProjectBanner({
   );
 }
 
+/* ——————————————— Product mockups (decorative previews) ——————————————— */
+
+const DINING_HALLS = ["Busch", "Livingston", "Neilson", "The Atrium"];
+
+/** Macro progress row used in the "Today's Fuel" mini card. */
+function MacroBar({ label, width }: { label: string; width: string }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="w-3 text-[8px] font-bold text-white/60">{label}</span>
+      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
+        <span className="block h-full rounded-full bg-white/75" style={{ width }} />
+      </span>
+    </div>
+  );
+}
+
+/** Rutgers Dining AI preview: halls, Today's Fuel macros, goal-matched plate. */
+function DiningPreview() {
+  return (
+    <>
+      <div className="flex flex-wrap gap-1.5">
+        {DINING_HALLS.map((hall) => (
+          <span
+            key={hall}
+            className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-medium text-white/75"
+          >
+            {hall}
+          </span>
+        ))}
+      </div>
+
+      <div className="mt-2.5 grid grid-cols-2 gap-2">
+        <div className="rounded-lg bg-white/10 p-2.5">
+          <p className="text-[9px] font-semibold uppercase tracking-wide text-white/80">
+            Today&apos;s Fuel
+          </p>
+          <div className="mt-2 space-y-1.5">
+            <MacroBar label="P" width="72%" />
+            <MacroBar label="C" width="48%" />
+            <MacroBar label="F" width="61%" />
+          </div>
+        </div>
+
+        <div className="flex flex-col rounded-lg bg-white/10 p-2.5">
+          <p className="text-[9px] font-semibold uppercase tracking-wide text-white/80">
+            Goal-matched plate
+          </p>
+          <div className="mt-2 h-1.5 w-4/5 rounded-full bg-white/30" />
+          <div className="mt-1.5 h-1.5 w-3/5 rounded-full bg-white/20" />
+          <span className="mt-auto inline-flex w-fit items-center rounded-full bg-cream-soft/90 px-2 py-0.5 text-[8px] font-bold text-[#7e1626]">
+            Add to log
+          </span>
+        </div>
+      </div>
+
+      {/* Week-at-a-glance calendar strip */}
+      <div className="mt-2 hidden items-center gap-1 lg:flex">
+        {Array.from({ length: 7 }, (_, i) => (
+          <span
+            key={i}
+            className={`h-1.5 flex-1 rounded-full ${
+              i === 3 ? "bg-cream-soft/90" : "bg-white/15"
+            }`}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+const SCORECARD_ROWS = [
+  { label: "Hook", score: 84 },
+  { label: "Pacing", score: 73 },
+  { label: "Packaging", score: 88 },
+  { label: "SEO", score: 69 },
+];
+
+/** Creator's Hub preview: overall score, category rows, analyze bar. */
+function ScorecardPreview() {
+  return (
+    <>
+      <div className="grid grid-cols-[3.5rem_1fr] gap-2">
+        <div className="flex flex-col items-center justify-center rounded-lg bg-white/10 p-2">
+          <span className="font-serif text-2xl font-bold leading-none text-cream-soft">
+            81
+          </span>
+          <span className="mt-1 text-[7px] font-semibold uppercase tracking-[0.14em] text-white/60">
+            Overall
+          </span>
+        </div>
+
+        <div className="space-y-1.5 rounded-lg bg-white/10 p-2.5">
+          {SCORECARD_ROWS.map(({ label, score }) => (
+            <div key={label} className="flex items-center gap-1.5">
+              <span className="w-12 truncate text-[8px] font-medium text-white/70">
+                {label}
+              </span>
+              <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/15">
+                <span
+                  className="block h-full rounded-full bg-moss-300/90"
+                  style={{ width: `${score}%` }}
+                />
+              </span>
+              <span className="w-5 text-right text-[8px] font-bold text-white/80">
+                {score}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* URL input + analyze CTA */}
+      <div className="mt-2 flex items-center gap-2">
+        <span className="h-6 flex-1 rounded-full bg-white/10" />
+        <span className="rounded-full bg-[#e25555] px-2.5 py-1 text-[8px] font-bold text-white">
+          Analyze Video
+        </span>
+      </div>
+    </>
+  );
+}
+
+const previews = {
+  dining: DiningPreview,
+  scorecard: ScorecardPreview,
+} as const;
+
 type FeaturedProjectCardProps = {
   project: FeaturedProject;
   /** Mirrors the layout so consecutive cards alternate */
@@ -67,58 +196,40 @@ type FeaturedProjectCardProps = {
   onOpenCaseStudy: () => void;
 };
 
-/** Large showcase card for resume-headline projects. */
+/** Large project-profile card for resume-headline projects. */
 export default function FeaturedProjectCard({
   project,
   flip = false,
   onOpenCaseStudy,
 }: FeaturedProjectCardProps) {
+  const Preview = previews[project.mockup];
+
   return (
     <TiltCard className="group glass-card relative grid overflow-hidden transition-shadow duration-300 hover:shadow-lift lg:grid-cols-[0.85fr_1.15fr]">
-      {/* Thumbnail — clicking it opens the case study */}
+      {/* Product preview — clicking it opens the case study */}
       <div className={`p-3 lg:p-4 ${flip ? "lg:order-2 lg:pl-0" : "lg:pr-0"}`}>
         <button
           type="button"
           onClick={onOpenCaseStudy}
           aria-label={`Open ${project.title} case study`}
-          className="relative block h-full w-full min-h-[200px] overflow-hidden rounded-2xl text-left"
+          className="relative block h-full min-h-[300px] w-full overflow-hidden rounded-2xl text-left sm:min-h-[260px]"
         >
           <ProjectBanner
             project={project}
             className="absolute inset-0 h-full w-full rounded-2xl"
           />
 
-          {/* Abstract UI skeleton — card-only flourish, sits above the banner */}
+          {/* Mockup pinned below the banner headline */}
           <div
-            className="relative px-5 pb-6 pt-[4.75rem] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 px-5 pb-5 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           >
-            <div className="mt-6 space-y-2">
-              <div className="flex gap-2">
-                <div className="h-12 flex-1 rounded-lg bg-white/10 p-2">
-                  <div className="h-1.5 w-3/4 rounded-full bg-white/25" />
-                  <div className="mt-1.5 h-1.5 w-1/2 rounded-full bg-white/15" />
-                </div>
-                <div className="h-12 flex-1 rounded-lg bg-white/10 p-2">
-                  <div className="h-1.5 w-2/3 rounded-full bg-white/25" />
-                  <div className="mt-1.5 h-1.5 w-3/4 rounded-full bg-white/15" />
-                </div>
-                <div className="flex h-12 w-12 items-end gap-1 rounded-lg bg-white/10 p-2">
-                  <div className="w-1.5 rounded-full bg-moss-300/70" style={{ height: "40%" }} />
-                  <div className="w-1.5 rounded-full bg-moss-300/80" style={{ height: "70%" }} />
-                  <div className="w-1.5 rounded-full bg-moss-300" style={{ height: "100%" }} />
-                </div>
-              </div>
-              <div className="hidden h-10 rounded-lg bg-white/[0.07] p-2 lg:block">
-                <div className="h-1.5 w-5/6 rounded-full bg-white/20" />
-                <div className="mt-1.5 h-1.5 w-2/3 rounded-full bg-white/10" />
-              </div>
-            </div>
+            <Preview />
           </div>
         </button>
       </div>
 
-      {/* Body */}
+      {/* Project profile */}
       <div className={`flex flex-col p-6 sm:p-7 ${flip ? "lg:order-1" : ""}`}>
         <div className="flex flex-wrap items-center gap-2">
           {project.tags.map((tag) => (
@@ -139,13 +250,13 @@ export default function FeaturedProjectCard({
         <button
           type="button"
           onClick={onOpenCaseStudy}
-          className="mt-3 block rounded-xl text-left transition-colors"
+          className="mt-3 block rounded-xl text-left"
           aria-label={`Open ${project.title} case study`}
         >
-          <h3 className="font-serif text-2xl font-semibold text-ink transition-colors group-hover:text-forest-700 dark:text-cream-soft dark:group-hover:text-forest-200">
+          <h3 className="font-serif text-2xl font-semibold text-ink transition-colors group-hover:text-forest-700 sm:text-3xl dark:text-cream-soft dark:group-hover:text-forest-200">
             {project.title}
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-ink-soft dark:text-moss-300">
+          <p className="mt-2.5 text-sm leading-relaxed text-ink-soft dark:text-moss-300">
             {project.description}
           </p>
 
